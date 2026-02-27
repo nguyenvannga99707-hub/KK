@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌸 万宁出发 · 飞昆明攻略</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --pink: #f472b6;
+      --pink-light: #fce7f3;
+      --pink-dark: #db2777;
+      --teal: #0d9488;
+      --teal-light: #ccfbf1;
+      --amber: #f59e0b;
+      --amber-light: #fef3c7;
+      --purple: #7c3aed;
+      --purple-light: #ede9fe;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --shadow: 0 4px 24px rgba(0,0,0,0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #fdf2f8;
+      color: var(--gray-800);
+      line-height: 1.7;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      position: relative;
+      height: 480px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #fce7f3 0%, #e0f2fe 50%, #d1fae5 100%);
+    }
+    .hero-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.35;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 0 20px;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(244,114,182,0.9);
+      color: white;
+      padding: 6px 18px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 52px);
+      font-weight: 800;
+      color: #1e1b4b;
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+    .hero h1 span { color: var(--pink-dark); }
+    .hero p {
+      font-size: 17px;
+      color: var(--gray-700);
+      max-width: 560px;
+      margin: 0 auto 24px;
+    }
+    .hero-meta {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .hero-meta span {
+      background: rgba(255,255,255,0.85);
+      padding: 6px 16px;
+      border-radius: 99px;
+      font-size: 13px;
+      color: var(--gray-700);
+      font-weight: 500;
+    }
+
+    /* ===== LAYOUT ===== */
+    .container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    section { padding: 60px 0; }
+
+    .section-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--gray-800);
+      margin-bottom: 8px;
+    }
+    .section-subtitle {
+      font-size: 15px;
+      color: var(--gray-600);
+      margin-bottom: 36px;
+    }
+
+    /* ===== CHECKLIST ===== */
+    .checklist-section { background: white; }
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .checklist-card {
+      background: var(--gray-50);
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .checklist-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+    .checklist-card .icon { font-size: 32px; margin-bottom: 12px; }
+    .checklist-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .checklist-card p { font-size: 14px; color: var(--gray-600); }
+
+    /* ===== PLAN TABS ===== */
+    .plans-section { background: var(--gray-50); }
+    .tab-nav {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 10px 24px;
+      border-radius: 99px;
+      border: 2px solid var(--gray-200);
+      background: white;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--gray-700);
+    }
+    .tab-btn.active-1 { background: var(--pink); border-color: var(--pink); color: white; }
+    .tab-btn.active-2 { background: var(--teal); border-color: var(--teal); color: white; }
+    .tab-btn.active-3 { background: var(--purple); border-color: var(--purple); color: white; }
+
+    .plan-panel { display: none; }
+    .plan-panel.active { display: block; }
+
+    .plan-card {
+      background: white;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .plan-header {
+      padding: 28px 32px;
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+    }
+    .plan-header-1 { background: linear-gradient(135deg, #fce7f3, #fbcfe8); }
+    .plan-header-2 { background: linear-gradient(135deg, #ccfbf1, #99f6e4); }
+    .plan-header-3 { background: linear-gradient(135deg, #ede9fe, #ddd6fe); }
+    .plan-icon { font-size: 48px; flex-shrink: 0; }
+    .plan-title { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+    .plan-keywords { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .keyword-tag {
+      padding: 3px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .tag-pink { background: var(--pink-light); color: var(--pink-dark); }
+    .tag-teal { background: var(--teal-light); color: var(--teal); }
+    .tag-purple { background: var(--purple-light); color: var(--purple); }
+    .plan-suitable { font-size: 14px; color: var(--gray-600); }
+
+    .plan-body { padding: 28px 32px; }
+
+    /* Budget */
+    .budget-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+    .budget-item {
+      flex: 1;
+      min-width: 160px;
+      background: var(--gray-50);
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+    .budget-label { font-size: 12px; color: var(--gray-600); margin-bottom: 4px; }
+    .budget-value { font-size: 22px; font-weight: 800; }
+    .budget-value.pink { color: var(--pink-dark); }
+    .budget-value.teal { color: var(--teal); }
+    .budget-value.purple { color: var(--purple); }
+    .budget-note { font-size: 11px; color: var(--gray-600); margin-top: 2px; }
+
+    /* Airport image */
+    .airport-img-wrap {
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 28px;
+      height: 200px;
+    }
+    .airport-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Timeline */
+    .timeline { position: relative; padding-left: 32px; }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 10px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--gray-200);
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 20px;
+    }
+    .timeline-dot {
+      position: absolute;
+      left: -26px;
+      top: 6px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid white;
+      box-shadow: 0 0 0 2px var(--gray-200);
+    }
+    .dot-pink { background: var(--pink); box-shadow: 0 0 0 2px var(--pink-light); }
+    .dot-teal { background: var(--teal); box-shadow: 0 0 0 2px var(--teal-light); }
+    .dot-purple { background: var(--purple); box-shadow: 0 0 0 2px var(--purple-light); }
+    .dot-plane { background: #f59e0b; box-shadow: 0 0 0 2px #fef3c7; }
+
+    .timeline-time {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gray-600);
+      margin-bottom: 2px;
+    }
+    .timeline-content { font-size: 14px; color: var(--gray-700); }
+    .timeline-content strong { color: var(--gray-800); }
+    .timeline-note {
+      margin-top: 6px;
+      padding: 8px 12px;
+      background: #fffbeb;
+      border-left: 3px solid var(--amber);
+      border-radius: 0 8px 8px 0;
+      font-size: 13px;
+      color: #92400e;
+    }
+
+    /* Sub-plan toggle */
+    .sub-plan-toggle {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .sub-btn {
+      padding: 7px 18px;
+      border-radius: 99px;
+      border: 1.5px solid var(--gray-200);
+      background: white;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .sub-btn.active { background: var(--pink); border-color: var(--pink); color: white; }
+    .sub-plan { display: none; }
+    .sub-plan.active { display: block; }
+
+    /* ===== PRICE CHART ===== */
+    .price-section { background: white; }
+    .chart-wrap {
+      background: var(--gray-50);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 28px;
+    }
+    .chart-wrap canvas { max-height: 320px; }
+
+    .flight-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .flight-table th {
+      background: var(--gray-100);
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 700;
+      color: var(--gray-700);
+      border-bottom: 2px solid var(--gray-200);
+    }
+    .flight-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--gray-100);
+      color: var(--gray-700);
+    }
+    .flight-table tr:hover td { background: var(--gray-50); }
+    .price-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .price-low { background: #dcfce7; color: #166534; }
+    .price-mid { background: #fef3c7; color: #92400e; }
+    .price-high { background: #fee2e2; color: #991b1b; }
+    .price-na { background: var(--gray-100); color: var(--gray-600); }
+    .direct-badge { background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 99px; font-size: 12px; }
+    .stop-badge { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 99px; font-size: 12px; }
+
+    /* ===== COMPARE TABLE ===== */
+    .compare-section { background: var(--gray-50); }
+    .compare-table-wrap { overflow-x: auto; }
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: white;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .compare-table th {
+      padding: 16px 20px;
+      font-weight: 700;
+      font-size: 15px;
+      text-align: center;
+    }
+    .compare-table th:first-child { text-align: left; background: var(--gray-100); color: var(--gray-700); }
+    .th-1 { background: linear-gradient(135deg, #fce7f3, #fbcfe8); color: #9d174d; }
+    .th-2 { background: linear-gradient(135deg, #ccfbf1, #99f6e4); color: #065f46; }
+    .th-3 { background: linear-gradient(135deg, #ede9fe, #ddd6fe); color: #4c1d95; }
+    .compare-table td {
+      padding: 14px 20px;
+      border-top: 1px solid var(--gray-100);
+      text-align: center;
+      vertical-align: top;
+    }
+    .compare-table td:first-child { text-align: left; font-weight: 600; color: var(--gray-700); background: var(--gray-50); }
+    .star { color: #f59e0b; }
+    .best-tag { display: inline-block; background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; margin-left: 4px; }
+
+    /* ===== DESTINATION ===== */
+    .destination-section { background: white; }
+    .dest-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+    .dest-card {
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s;
+    }
+    .dest-card:hover { transform: translateY(-4px); }
+    .dest-img { height: 180px; overflow: hidden; }
+    .dest-img img { width: 100%; height: 100%; object-fit: cover; }
+    .dest-info { padding: 18px 20px; background: white; }
+    .dest-info h3 { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+    .dest-info p { font-size: 13px; color: var(--gray-600); }
+
+    /* ===== FINAL NOTE ===== */
+    .final-section {
+      background: linear-gradient(135deg, #fce7f3 0%, #e0f2fe 100%);
+      text-align: center;
+      padding: 80px 20px;
+    }
+    .final-section h2 { font-size: 28px; font-weight: 800; color: #1e1b4b; margin-bottom: 16px; }
+    .final-section p { font-size: 16px; color: var(--gray-700); max-width: 560px; margin: 0 auto 28px; }
+    .steps-row {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+    .step-item {
+      background: white;
+      border-radius: 12px;
+      padding: 20px 24px;
+      min-width: 180px;
+      box-shadow: var(--shadow);
+    }
+    .step-num {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--pink);
+      margin-bottom: 8px;
+    }
+    .step-text { font-size: 14px; color: var(--gray-700); }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--gray-800);
+      color: #9ca3af;
+      text-align: center;
+      padding: 24px;
+      font-size: 13px;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 640px) {
+      .plan-header { flex-direction: column; }
+      .plan-body { padding: 20px; }
+      .plan-header { padding: 20px; }
+    }
+
+    /* ===== PRICE LIVE BADGE ===== */
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #dcfce7;
+      color: #166534;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: #16a34a;
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Sticky nav */
+    .sticky-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--gray-200);
+      padding: 12px 0;
+    }
+    .sticky-nav .container {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .sticky-nav .container::-webkit-scrollbar { display: none; }
+    .nav-link {
+      white-space: nowrap;
+      padding: 6px 16px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gray-600);
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .nav-link:hover { background: var(--pink-light); color: var(--pink-dark); }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <img class="hero-img" src="images/wanning_sea.jpg" alt="万宁海景" />
+  <div class="hero-content">
+    <div class="hero-badge">✈ 出行攻略 · 2026年3月</div>
+    <h1>万宁出发<br/><span>飞向昆明的春天</span></h1>
+    <p>不替你决定，但让你一眼看清每个选择的利弊。</p>
+    <div class="hero-meta">
+      <span>🗓 出发日期：3月1日</span>
+      <span>🏝 出发地：万宁</span>
+      <span>🌸 目的地：昆明</span>
+    </div>
+  </div>
+</div>
+
+<!-- STICKY NAV -->
+<nav class="sticky-nav">
+  <div class="container">
+    <a class="nav-link" href="#checklist">出发前清单</a>
+    <a class="nav-link" href="#plans">三套方案</a>
+    <a class="nav-link" href="#prices">实时机票价格</a>
+    <a class="nav-link" href="#compare">方案对比</a>
+    <a class="nav-link" href="#destination">昆明目的地</a>
+    <a class="nav-link" href="#final">出发前叮嘱</a>
+  </div>
+</nav>
+
+<!-- CHECKLIST -->
+<section class="checklist-section" id="checklist">
+  <div class="container">
+    <div class="section-title">🌸 出行前24小时必做清单（通用）</div>
+    <div class="section-subtitle">不管选哪个机场，出发前一晚记得做好这三件事，可以避免99%的麻烦</div>
+    <div class="checklist-grid">
+      <div class="checklist-card">
+        <div class="icon">📲</div>
+        <h3>确认航班状态</h3>
+        <p>睡前看一眼购票APP（如携程、飞猪），确认航班没有取消或延误。</p>
+      </div>
+      <div class="checklist-card">
+        <div class="icon">🧳</div>
+        <h3>行李自查</h3>
+        <p><strong>充电宝、锂电池：</strong>必须随身携带，绝对不能放托运。<br/>
+        <strong>身份证：</strong>检查是否在钱包或随身小包里。<br/>
+        <strong>化妆品：</strong>随身带的护肤品单瓶不超过100ml。</p>
+      </div>
+      <div class="checklist-card">
+        <div class="icon">⏰</div>
+        <h3>设闹钟</h3>
+        <p>根据你选的方案，<strong>提前3小时起床</strong>（去三亚/海口）或<strong>提前4小时起床</strong>（去博鳌）。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PLANS -->
+<section class="plans-section" id="plans">
+  <div class="container">
+    <div class="section-title">🚀 三套出发方案</div>
+    <div class="section-subtitle">根据你的状态选一个，全程跟着步骤走即可</div>
+
+    <div class="tab-nav">
+      <button class="tab-btn active-1" onclick="switchPlan(1)" id="tab1">🚀 方案一：三亚凤凰</button>
+      <button class="tab-btn" onclick="switchPlan(2)" id="tab2">✈️ 方案二：海口美兰</button>
+      <button class="tab-btn" onclick="switchPlan(3)" id="tab3">🏝️ 方案三：琼海博鳌</button>
+    </div>
+
+    <!-- PLAN 1 -->
+    <div class="plan-panel active" id="plan1">
+      <div class="plan-card">
+        <div class="plan-header plan-header-1">
+          <div class="plan-icon">🚀</div>
+          <div>
+            <div class="plan-title">方案一：三亚凤凰机场出发</div>
+            <div class="plan-keywords">
+              <span class="keyword-tag tag-pink">航班最多</span>
+              <span class="keyword-tag tag-pink">时间最灵活</span>
+              <span class="keyword-tag tag-pink">成熟路线</span>
+            </div>
+            <div class="plan-suitable">💡 适合：希望路上少折腾，早点到昆明休息，或者想选个舒服的起飞时间。</div>
+          </div>
+        </div>
+        <div class="plan-body">
+          <div class="airport-img-wrap">
+            <img src="images/sanya_airport.jpg" alt="三亚凤凰国际机场T3航站楼" />
+          </div>
+          <div class="budget-row">
+            <div class="budget-item">
+              <div class="budget-label">🚄 交通费（万宁→三亚机场）</div>
+              <div class="budget-value pink">约 ¥61</div>
+              <div class="budget-note">高铁¥54 + 公交/打车¥7</div>
+            </div>
+            <div class="budget-item">
+              <div class="budget-label">✈ 机票参考（实时查询）</div>
+              <div class="budget-value pink">¥1,670 起</div>
+              <div class="budget-note">10:50 或 21:30 两个时段可选</div>
+            </div>
+          </div>
+
+          <div class="sub-plan-toggle">
+            <button class="sub-btn active" onclick="switchSub('s1a', this)" id="s1a-btn">⏰ 选 10:50 那班</button>
+            <button class="sub-btn" onclick="switchSub('s1b', this)" id="s1b-btn">🌙 选 21:30 那班</button>
+          </div>
+
+          <div class="sub-plan active" id="s1a">
+            <div class="timeline">
+              <div class="timeline-item">
+                <div class="timeline-dot dot-pink"></div>
+                <div class="timeline-time">07:30</div>
+                <div class="timeline-content">从万宁住所出发，打车去 <strong>万宁站</strong></div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-dot dot-pink"></div>
+                <div class="timeline-time">08:00 - 08:43</div>
+                <div class="timeline-content">乘坐 <strong>C7319 次列车</strong>（约43分钟）到 <strong>三亚站</strong>，票价约 ¥54</div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-dot dot-pink"></div>
+                <div class="timeline-time">08:50 - 09:20</div>
+                <div class="timeline-content">出站后乘坐 <strong>33路公交车</strong>直达凤凰机场（约29分钟），票价约 ¥7</div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-dot dot-pink"></div>
+                <div class="timeline-time">09:30</div>
+                <div class="timeline-content">抵达 <strong>三亚凤凰机场T3航站楼</strong>
+                  <div class="timeline-note">⚠️ 海航/祥鹏航空（8L9966）目前在T3航站楼，出发厅2号门进去</div>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-dot dot-pink"></div>
+                <div class="timeline-time">09:30 - 10:20</div>
+                <div class="timeline-content">办理值机。建议去自助机打印登机牌，有大箱子就去柜台托运（起飞前40分钟停止办理）</div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-dot dot-pink"></div>
+                <div class="timeline-time">10:20 - 10:40</div>
+                <div class="timeline-content">过安检，找到登机口</div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-dot dot-plane"></div>
+                <div class="timeline-time">10:50 ✈️</div>
+                <div class="timeline-content"><strong>起飞，飞向昆明！</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-plan" id="s1b">
+            <div class="timeline">
+              <div class="timeline-item">
+                <div class="timeline-dot dot-pink"></div>
+                <div class="timeline-time">18:00</div>
+                <div class="timeline-content">出门即可（参考上述路线，预留3.5小时足够）</div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-dot dot-plane"></div>
+                <div class="timeline-time">21:30 ✈️</div>
+                <div class="timeline-content"><strong>起飞！东航MU5772</strong>
+                  <div class="timeline-note">⚠️ 这班是东航MU5772，在 <strong>T1航站楼</strong>，别跑错了！如果到了机场发现去T3的摆渡车，千万别上。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLAN 2 -->
+    <div class="plan-panel" id="plan2">
+      <div class="plan-card">
+        <div class="plan-header plan-header-2">
+          <div class="plan-icon">✈️</div>
+          <div>
+            <div class="plan-title">方案二：海口美兰机场出发</div>
+            <div class="plan-keywords">
+              <span class="keyword-tag tag-teal">机票最便宜</span>
+              <span class="keyword-tag tag-teal">晚班机</span>
+              <span class="keyword-tag tag-teal">省钱首选</span>
+            </div>
+            <div class="plan-suitable">💡 适合：预算优先，且能接受晚上在飞机上眯一会，落地直接睡觉。</div>
+          </div>
+        </div>
+        <div class="plan-body">
+          <div class="airport-img-wrap">
+            <img src="images/haikou_airport.jpg" alt="海口美兰国际机场" />
+          </div>
+          <div class="budget-row">
+            <div class="budget-item">
+              <div class="budget-label">🚄 交通费（万宁→美兰机场）</div>
+              <div class="budget-value teal">约 ¥65</div>
+              <div class="budget-note">高铁直达，美兰站就在机场楼下</div>
+            </div>
+            <div class="budget-item">
+              <div class="budget-label">✈ 机票参考（实时查询）</div>
+              <div class="budget-value teal">¥1,470 起</div>
+              <div class="budget-note">3月1日多班次南航直达，超划算</div>
+            </div>
+          </div>
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-dot dot-teal"></div>
+              <div class="timeline-time">17:00</div>
+              <div class="timeline-content">万宁出发，打车去 <strong>万宁站</strong></div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot dot-teal"></div>
+              <div class="timeline-time">17:30 - 18:46</div>
+              <div class="timeline-content">乘坐 <strong>C7362</strong> 或其他班次，约1小时16分到达 <strong>美兰站</strong>
+                <div class="timeline-note">🎉 关键点：美兰站就在机场楼下！不用出站！</div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot dot-teal"></div>
+              <div class="timeline-time">18:50</div>
+              <div class="timeline-content">下车后看指示牌「<strong>T1航站楼</strong>」，步行约5分钟，直接坐电梯上楼就是出发大厅</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot dot-teal"></div>
+              <div class="timeline-time">19:00 - 20:15</div>
+              <div class="timeline-content">漫长但悠闲的等待。办完值机后，可以在机场逛逛</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot dot-teal"></div>
+              <div class="timeline-time">20:30</div>
+              <div class="timeline-content">去过安检</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot dot-plane"></div>
+              <div class="timeline-time">21:05 ✈️</div>
+              <div class="timeline-content"><strong>起飞！</strong></div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot dot-teal"></div>
+              <div class="timeline-time">23:00</div>
+              <div class="timeline-content">到达 <strong>昆明长水机场</strong></div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot dot-teal"></div>
+              <div class="timeline-time">00:00</div>
+              <div class="timeline-content">坐地铁/打车到昆明市区酒店，洗个热水澡，睡个好觉
+                <div class="timeline-note">⚠️ 到昆明很晚了，约车注意安全，建议提前预约好酒店和用车</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLAN 3 -->
+    <div class="plan-panel" id="plan3">
+      <div class="plan-card">
+        <div class="plan-header plan-header-3">
+          <div class="plan-icon">🏝️</div>
+          <div>
+            <div class="plan-title">方案三：琼海博鳌机场出发</div>
+            <div class="plan-keywords">
+              <span class="keyword-tag tag-purple">小众清净</span>
+              <span class="keyword-tag tag-purple">人少不排队</span>
+              <span class="keyword-tag tag-purple">体验感好</span>
+            </div>
+            <div class="plan-suitable">💡 适合：讨厌人多拥挤，喜欢"去机场的路上"那种放松感。</div>
+          </div>
+        </div>
+        <div class="plan-body">
+          <div class="airport-img-wrap">
+            <img src="images/boao_airport.jpg" alt="琼海博鳌机场" />
+          </div>
+          <div class="budget-row">
+            <div class="budget-item">
+              <div class="budget-label">🚄 交通费（万宁→博鳌机场）</div>
+              <div class="budget-value purple">约 ¥86</div>
+              <div class="budget-note">高铁¥40 + 打车约¥40-50</div>
+            </div>
+            <div class="budget-item">
+              <div class="budget-label">✈ 机票参考（实时查询）</div>
+              <div class="budget-value purple">¥400-800 估</div>
+              <div class="budget-note">班次极少，需提前查询特价</div>
+            </div>
+          </div>
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-dot dot-purple"></div>
+              <div class="timeline-time">06:30</div>
+              <div class="timeline-content">万宁出发，打车去 <strong>万宁站</strong></div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot dot-purple"></div>
+              <div class="timeline-time">07:00 - 07:30</div>
+              <div class="timeline-content">乘坐城际列车/高铁到 <strong>琼海站</strong>，票价约 ¥40，耗时30分钟</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot dot-purple"></div>
+              <div class="timeline-time">07:40 - 08:30</div>
+              <div class="timeline-content">出琼海站后，直接 <strong>打车</strong> 去博鳌机场（距离约11公里，车程20分钟，车费约¥40-50）
+                <div class="timeline-note">💡 如果坐机场大巴，需要走去汽车站且班次不一定匹配航班，这里选择打车最省心</div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot dot-purple"></div>
+              <div class="timeline-time">08:30</div>
+              <div class="timeline-content">抵达 <strong>博鳌机场</strong>。机场很小，不容易迷路</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot dot-purple"></div>
+              <div class="timeline-time">08:30 - 09:00</div>
+              <div class="timeline-content">办理值机。小机场效率高，但人也少，不用太着急</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot dot-purple"></div>
+              <div class="timeline-time">09:00 - 09:40</div>
+              <div class="timeline-content">安检后悠闲地坐着看会书或发发呆</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot dot-plane"></div>
+              <div class="timeline-time">09:45 ✈️</div>
+              <div class="timeline-content"><strong>起飞！</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICE SECTION -->
+<section class="price-section" id="prices">
+  <div class="container">
+    <div class="section-title">📊 实时机票价格</div>
+    <div class="section-subtitle">数据来源：Google Flights，查询时间：2026年2月27日</div>
+    <div class="live-badge"><div class="live-dot"></div>实时数据 · 价格随时变动，建议在携程/飞猪最终确认</div>
+
+    <div class="chart-wrap">
+      <canvas id="priceChart"></canvas>
+    </div>
+
+    <h3 style="font-size:18px;font-weight:700;margin-bottom:16px;">方案一：三亚(SYX) → 昆明(KMG)</h3>
+    <table class="flight-table" style="margin-bottom:28px;">
+      <thead>
+        <tr>
+          <th>出发时间</th>
+          <th>到达时间</th>
+          <th>航空公司</th>
+          <th>飞行时长</th>
+          <th>经停</th>
+          <th>参考价格</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>21:15</strong></td>
+          <td>00:05+1</td>
+          <td>南方航空</td>
+          <td>2h50m</td>
+          <td><span class="direct-badge">直达</span></td>
+          <td><span class="price-badge price-low">¥1,670 起</span></td>
+        </tr>
+        <tr>
+          <td><strong>21:30</strong></td>
+          <td>23:50</td>
+          <td>东方航空</td>
+          <td>2h20m</td>
+          <td><span class="direct-badge">直达</span></td>
+          <td><span class="price-badge price-na">暂无报价</span></td>
+        </tr>
+        <tr>
+          <td><strong>08:45</strong></td>
+          <td>11:20</td>
+          <td>南方航空</td>
+          <td>2h35m</td>
+          <td><span class="direct-badge">直达</span></td>
+          <td><span class="price-badge price-high">¥4,060 起</span></td>
+        </tr>
+        <tr>
+          <td><strong>08:00</strong></td>
+          <td>13:40</td>
+          <td>南方航空</td>
+          <td>5h40m</td>
+          <td><span class="stop-badge">经停广州</span></td>
+          <td><span class="price-badge price-mid">¥2,990 起</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 style="font-size:18px;font-weight:700;margin-bottom:16px;">方案二：海口(HAK) → 昆明(KMG)</h3>
+    <table class="flight-table" style="margin-bottom:28px;">
+      <thead>
+        <tr>
+          <th>出发时间</th>
+          <th>到达时间</th>
+          <th>航空公司</th>
+          <th>飞行时长</th>
+          <th>经停</th>
+          <th>参考价格</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>07:00</strong></td>
+          <td>09:10</td>
+          <td>南方航空</td>
+          <td>2h10m</td>
+          <td><span class="direct-badge">直达</span></td>
+          <td><span class="price-badge price-low">¥1,470 起</span></td>
+        </tr>
+        <tr>
+          <td><strong>13:00</strong></td>
+          <td>15:05</td>
+          <td>南方航空</td>
+          <td>2h5m</td>
+          <td><span class="direct-badge">直达</span></td>
+          <td><span class="price-badge price-low">¥1,470 起</span></td>
+        </tr>
+        <tr>
+          <td><strong>18:25</strong></td>
+          <td>20:50</td>
+          <td>南方航空</td>
+          <td>2h25m</td>
+          <td><span class="direct-badge">直达</span></td>
+          <td><span class="price-badge price-low">¥1,470 起</span></td>
+        </tr>
+        <tr>
+          <td><strong>09:05</strong></td>
+          <td>10:55</td>
+          <td>海南航空</td>
+          <td>1h50m</td>
+          <td><span class="direct-badge">直达</span></td>
+          <td><span class="price-badge price-mid">¥1,754 起</span></td>
+        </tr>
+        <tr>
+          <td><strong>14:30</strong></td>
+          <td>16:50</td>
+          <td>海南航空</td>
+          <td>2h20m</td>
+          <td><span class="direct-badge">直达</span></td>
+          <td><span class="price-badge price-mid">¥1,754 起</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 style="font-size:18px;font-weight:700;margin-bottom:16px;">方案三：博鳌(BAR) → 昆明(KMG)</h3>
+    <table class="flight-table">
+      <thead>
+        <tr>
+          <th>出发时间</th>
+          <th>到达时间</th>
+          <th>航空公司</th>
+          <th>飞行时长</th>
+          <th>经停</th>
+          <th>参考价格</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>18:30</strong></td>
+          <td>20:40</td>
+          <td>联合航空 KN2996</td>
+          <td>2h10m</td>
+          <td><span class="direct-badge">直达</span></td>
+          <td><span class="price-badge price-na">需单独查询</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="font-size:13px;color:var(--gray-600);margin-top:12px;">⚠️ 博鳌机场班次极少，3月1日仅查到1班，建议提前在携程/飞猪查询特价，攻略估价约¥400-¥800。</p>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section class="compare-section" id="compare">
+  <div class="container">
+    <div class="section-title">📋 三方案对比表</div>
+    <div class="section-subtitle">一眼看懂怎么选</div>
+    <div class="compare-table-wrap">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>对比项</th>
+            <th class="th-1">🚀 方案一<br/>三亚凤凰</th>
+            <th class="th-2">✈️ 方案二<br/>海口美兰</th>
+            <th class="th-3">🏝️ 方案三<br/>琼海博鳌</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>特点</td>
+            <td>班次多，时间优，最稳妥</td>
+            <td>机票最便宜，夜间飞行</td>
+            <td>机场人少，最清净，飞行时间短</td>
+          </tr>
+          <tr>
+            <td>总耗时（万宁→登机）</td>
+            <td>约 2.5 - 3小时</td>
+            <td>约 3.5小时</td>
+            <td>约 2.5小时</td>
+          </tr>
+          <tr>
+            <td>最低机票参考</td>
+            <td>¥1,670 起</td>
+            <td>¥1,470 起 <span class="best-tag">最低</span></td>
+            <td>¥400-800 估</td>
+          </tr>
+          <tr>
+            <td>交通费</td>
+            <td>¥61</td>
+            <td>¥65</td>
+            <td>¥86</td>
+          </tr>
+          <tr>
+            <td>总预算参考</td>
+            <td>¥1,731 起</td>
+            <td>¥1,535 起 <span class="best-tag">最省</span></td>
+            <td>¥486 起（估）</td>
+          </tr>
+          <tr>
+            <td>适合谁</td>
+            <td>不想太累，想准点走的人</td>
+            <td>愿意用时间换金钱的人</td>
+            <td>喜欢探索小众路线的人</td>
+          </tr>
+          <tr>
+            <td>提醒点</td>
+            <td>看准T1/T3航站楼</td>
+            <td>到昆明很晚，约车注意安全</td>
+            <td>博鳌机票要提前查有没有特价</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- DESTINATION -->
+<section class="destination-section" id="destination">
+  <div class="container">
+    <div class="section-title">🌸 到了昆明，去哪里</div>
+    <div class="section-subtitle">春天的花，慵懒的风，能量就是这样一点点攒回来的</div>
+    <div class="dest-grid">
+      <div class="dest-card">
+        <div class="dest-img">
+          <img src="images/kunming_cherry.jpg" alt="昆明洛龙公园樱花" />
+        </div>
+        <div class="dest-info">
+          <h3>🌸 洛龙公园 · 樱花节</h3>
+          <p>3月1日起正是樱花节，满园粉色，是春天最治愈的画面。建议早上去，人少光线好，拍照好看。</p>
+        </div>
+      </div>
+      <div class="dest-card">
+        <div class="dest-img">
+          <img src="images/cuihu_lake.jpg" alt="昆明翠湖公园" />
+        </div>
+        <div class="dest-info">
+          <h3>☕ 翠湖边的咖啡馆</h3>
+          <p>在翠湖边的咖啡馆发一下午呆，看湖面波光，听鸟叫，什么都不用想。这是昆明最适合充电的地方。</p>
+        </div>
+      </div>
+      <div class="dest-card">
+        <div class="dest-img">
+          <img src="images/kunming_airport.jpg" alt="昆明长水机场" />
+        </div>
+        <div class="dest-info">
+          <h3>🛬 昆明长水机场</h3>
+          <p>落地后乘坐地铁6号线可直达市区，约40分钟，票价约¥6。深夜到达的话建议提前约好滴滴或快车。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL NOTE -->
+<section class="final-section" id="final">
+  <div class="container">
+    <h2>💖 最后想对那个女孩子说的话</h2>
+    <p>去昆明，就是要看春天的花，吹慵懒的风。这份攻略把路铺好了，你只需要：</p>
+    <div class="steps-row">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-text">选一个<strong>看着顺眼的方案</strong><br/>（省钱选海口，省事选三亚）</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-text"><strong>提前2天</strong>把机票和高铁票买好<br/>（别当天买，没票了）</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-text">带上<strong>身份证和好心情</strong><br/>出发 🌸</div>
+      </div>
+    </div>
+    <p style="font-size:15px;color:var(--gray-700);max-width:500px;margin:0 auto;">到了昆明，可以去洛龙公园看樱花（3月1日起正是樱花节），或者在翠湖边的咖啡馆发一下午呆。<br/><br/>能量就是这样一点点攒回来的。放心去吧，路上已经帮你安排妥了。</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>🌸 万宁出发·飞昆明攻略 · 机票价格来源：Google Flights，查询时间：2026-02-27 · 价格随时变动，请以实际购票为准</p>
+</footer>
+
+<script>
+  // Tab switching
+  function switchPlan(n) {
+    [1,2,3].forEach(i => {
+      document.getElementById('plan'+i).classList.remove('active');
+      const btn = document.getElementById('tab'+i);
+      btn.className = 'tab-btn';
+    });
+    document.getElementById('plan'+n).classList.add('active');
+    document.getElementById('tab'+n).className = 'tab-btn active-'+n;
+  }
+
+  // Sub-plan switching
+  function switchSub(id, btn) {
+    const panel = document.getElementById(id);
+    const allPanels = panel.parentElement.querySelectorAll('.sub-plan');
+    const allBtns = btn.parentElement.querySelectorAll('.sub-btn');
+    allPanels.forEach(p => p.classList.remove('active'));
+    allBtns.forEach(b => b.classList.remove('active'));
+    panel.classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // Price Chart
+  const ctx = document.getElementById('priceChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: [
+        '三亚21:15\n南航直达', '三亚08:00\n南航经停', '三亚08:45\n南航直达',
+        '海口07:00\n南航直达', '海口13:00\n南航直达', '海口18:25\n南航直达',
+        '海口09:05\n海航直达', '博鳌18:30\n联航直达'
+      ],
+      datasets: [{
+        label: '参考价格（人民币）',
+        data: [1670, 2990, 4060, 1470, 1470, 1470, 1754, 600],
+        backgroundColor: [
+          '#f9a8d4','#f9a8d4','#f9a8d4',
+          '#6ee7b7','#6ee7b7','#6ee7b7','#6ee7b7',
+          '#c4b5fd'
+        ],
+        borderColor: [
+          '#ec4899','#ec4899','#ec4899',
+          '#10b981','#10b981','#10b981','#10b981',
+          '#8b5cf6'
+        ],
+        borderWidth: 2,
+        borderRadius: 8,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => '¥' + ctx.parsed.y.toLocaleString() + ' 起'
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: {
+            callback: v => '¥' + v.toLocaleString()
+          },
+          grid: { color: '#f3f4f6' }
+        },
+        x: {
+          ticks: { font: { size: 11 } },
+          grid: { display: false }
+        }
+      }
+    }
+  });
+</script>
+</body>
+</html>
